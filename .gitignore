@@ -214,5 +214,11 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
+#Request for assignment
+data/*.csv
+features/*.npy
+features/*.h5
+
+
 # Streamlit
 .streamlit/secrets.toml
