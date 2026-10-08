@@ -1,0 +1,8 @@
+# Thư viện cho các notebook và modules/. Colab đã có sẵn, chỉ cần cài khi chạy trên máy:
+#   pip install -r requirements.txt
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.2
+matplotlib>=3.7
+seaborn>=0.12
+jupyter
