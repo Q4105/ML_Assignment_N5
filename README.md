@@ -12,11 +12,13 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
 │   ├── Preprocessing.ipynb    # Bước 2: Tiền xử lý cơ bản
 │   └── Pipeline.ipynb         # Bước 3: Pipeline tiền xử lý nâng cao (missing, encoder, scaler)
 ├── modules/
+│   ├── data.py                # Tải dữ liệu HMDA về data/ (tự động khi chạy notebook)
 │   ├── preprocessing.py       # Tiền xử lý cơ bản: định dạng, loại cột thừa, tạo nhãn
 │   └── pipeline.py            # build_preprocessor(cfg): imputer / encoder / scaler cấu hình được
 ├── data/                      # Dữ liệu gốc + dữ liệu đã làm sạch (bị .gitignore)
 ├── features/                  # Đặc trưng đã trích xuất
-└── reports/                   # Biểu đồ / báo cáo
+├── reports/                   # Biểu đồ / báo cáo
+└── requirements.txt           # Thư viện cần khi chạy trên máy
 ```
 
 ## Dữ liệu
@@ -24,8 +26,9 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
 - **Nguồn:** HMDA Data Browser API (FFIEC/CFPB), lọc theo bang Wisconsin, năm 2023,
   vay mua nhà, kết quả hồ sơ 1/2/3:
   <https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?states=WI&years=2023&actions_taken=1,2,3&loan_purposes=1>
-- **File:** `actions_taken_1-2-3_loan_purposes_1_state_WI.csv` — 68.491 dòng × 99 cột,
-  đặt trong `data/`.
+- **File:** `actions_taken_1-2-3_loan_purposes_1_state_WI.csv` — 68.491 dòng × 99 cột.
+  Khi chạy notebook, `modules/data.py` tự tải file này về `data/` nếu chưa có
+  (thư mục `data/` không được đưa lên git).
 - **Nhãn:** `denied = 1` nếu `action_taken = 3` (bị từ chối); `denied = 0` nếu
   `action_taken` là 1 (giải ngân) hoặc 2 (được duyệt nhưng không nhận).
   Cột `action_taken` bị bỏ sau khi tạo nhãn để tránh rò rỉ nhãn.
@@ -64,9 +67,13 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
 
 ## Cách chạy
 
-Các notebook nằm trong `notebooks/`. Ô code đầu tiên của mỗi notebook tự đưa thư mục làm việc
-về **gốc repo** (nơi có `modules/` và `data/`), nên mọi đường dẫn trong notebook tính từ gốc repo.
-Đặt file CSV vào `data/` trước khi chạy.
+Các notebook nằm trong `notebooks/`. Ô code đầu tiên của mỗi notebook chuẩn bị môi trường:
+trên Colab thì tự clone repo, trên máy thì chuyển thư mục làm việc về gốc repo. Dữ liệu được
+tải tự động về `data/` nếu chưa có.
+
+**Trên Google Colab:** mở notebook (File → Upload notebook, hoặc mở từ GitHub) rồi chọn
+Runtime → Run all. Khi repo còn private, cần lưu GitHub token trong mục Secrets của Colab
+với tên `GH_TOKEN`.
 
 **Tại máy:**
 
@@ -75,20 +82,18 @@ python -m venv .venv
 # Windows:            .venv\Scripts\activate
 # Linux/macOS (bash): source .venv/bin/activate
 # fish:               source .venv/bin/activate.fish
-pip install pandas numpy scikit-learn matplotlib seaborn jupyter
+pip install -r requirements.txt
 jupyter notebook notebooks/Preprocessing.ipynb
 ```
-
-**Trên Google Colab:** clone repo, `%cd` vào thư mục repo, tải file CSV vào `data/`
-(có thể dùng `wget` với link API ở mục Dữ liệu), rồi chạy notebook.
 
 Hoặc dùng trực tiếp module trong code:
 
 ```python
+from modules.data import tai_du_lieu
 from modules.preprocessing import tien_xu_ly_du_lieu, luu_du_lieu_sach
 from modules.pipeline import chia_train_test, build_preprocessor
 
-df_sach, bao_cao = tien_xu_ly_du_lieu("data/actions_taken_1-2-3_loan_purposes_1_state_WI.csv")
+df_sach, bao_cao = tien_xu_ly_du_lieu(tai_du_lieu())
 luu_du_lieu_sach(df_sach, "data/cleaned_hmda.csv")
 
 X_train, X_test, y_train, y_test = chia_train_test(df_sach)
