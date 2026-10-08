@@ -9,9 +9,11 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
 .
 ├── notebooks/
 │   ├── EDA.ipynb              # Bước 1: Phân tích dữ liệu khám phá (EDA)
-│   └── Preprocessing.ipynb    # Bước 2: Tiền xử lý cơ bản
+│   ├── Preprocessing.ipynb    # Bước 2: Tiền xử lý cơ bản
+│   └── Pipeline.ipynb         # Bước 3: Pipeline tiền xử lý nâng cao (missing, encoder, scaler)
 ├── modules/
-│   └── preprocessing.py       # Hàm tiền xử lý dùng lại được (import vào pipeline)
+│   ├── preprocessing.py       # Tiền xử lý cơ bản: định dạng, loại cột thừa, tạo nhãn
+│   └── pipeline.py            # build_preprocessor(cfg): imputer / encoder / scaler cấu hình được
 ├── data/                      # Dữ liệu gốc + dữ liệu đã làm sạch (bị .gitignore)
 ├── features/                  # Đặc trưng đã trích xuất
 └── reports/                   # Biểu đồ / báo cáo
@@ -44,8 +46,19 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
   - Loại 41 dòng trùng lặp; tạo nhãn `denied`.
   - Kết quả: **99 → 36 cột** (35 đặc trưng + nhãn), tỷ lệ thiếu trung bình
     **29,41% → 5,67%**.
-- [ ] **Bước 3 — Feature Engineering**: mã hoá biến phân loại, xử lý missing
-      values còn lại, chuẩn hoá dữ liệu, xử lý mất cân bằng lớp.
+- [x] **Bước 3a — Pipeline tiền xử lý nâng cao** (`notebooks/Pipeline.ipynb`, `modules/pipeline.py`):
+  - Chia train/test 80/20 phân tầng (`random_state=42`); tập test để dành cho đánh giá cuối.
+  - Phân nhóm cột: 13 biến số, 4 biến suy ra (`loan_to_income`, `has_intro_rate`,
+    `is_exempt`, `has_coapplicant`), 17 biến phân loại (gồm các mã số nguyên của HMDA).
+  - Làm sạch bổ sung: số 0 ở các cột tract là mã thiếu → NaN; clip `loan_to_value_ratio`;
+    `log1p` cho các biến lệch nặng.
+  - `build_preprocessor(cfg)` cấu hình được: imputer số (`mean` / `median` / `knn` /
+    `iterative`, có/không missing indicator), imputer phân loại (`constant` / `most_frequent`),
+    encoder (`onehot` / `ordinal`), scaler (`none` / `standard` / `minmax` có `feature_range` /
+    `robust`). Đặt trong sklearn `Pipeline` nên chỉ fit trên train.
+  - Kiểm tra nhanh bằng Logistic Regression (3-fold CV trên train): PR-AUC ≈ 0,45 so với
+    mức ngẫu nhiên ≈ 0,09.
+- [ ] **Bước 3b — PCA, xử lý mất cân bằng lớp, GridSearchCV** (Sprint 2).
 - [ ] **Bước 4 — Huấn luyện & đánh giá mô hình**: chỉ số chính tính trên lớp
       `denied = 1` (precision, recall, F1, PR-AUC).
 
@@ -73,7 +86,13 @@ Hoặc dùng trực tiếp module trong code:
 
 ```python
 from modules.preprocessing import tien_xu_ly_du_lieu, luu_du_lieu_sach
+from modules.pipeline import chia_train_test, build_preprocessor
 
 df_sach, bao_cao = tien_xu_ly_du_lieu("data/actions_taken_1-2-3_loan_purposes_1_state_WI.csv")
 luu_du_lieu_sach(df_sach, "data/cleaned_hmda.csv")
+
+X_train, X_test, y_train, y_test = chia_train_test(df_sach)
+pre = build_preprocessor({"imputer_num": "median", "scaler": "minmax", "minmax_range": (-1, 1)})
+Xt_train = pre.fit_transform(X_train)   # chỉ fit trên train
+Xt_test = pre.transform(X_test)
 ```
