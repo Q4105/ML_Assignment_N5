@@ -3,6 +3,42 @@
 Bài tập lớn môn Machine Learning — dự đoán hồ sơ vay mua nhà **bị từ chối**
 dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisconsin.
 
+## Thông tin học phần và nhóm
+
+- **Trường:** Đại học Bách Khoa, ĐHQG-HCM
+- **Khoa:** Khoa Khoa học và Kỹ thuật Máy tính
+- **Môn học:** Học máy
+- **Mã học phần:** CO3117
+- **Học kỳ:** HK261 — Học kỳ I, năm học 2026–2027
+- **Giảng viên hướng dẫn:** TS. Trương Vĩnh Lân
+- **Nhóm:** 5
+
+| STT | Thành viên | MSSV | Email | Phụ trách chính | Tỷ lệ đóng góp |
+|---:|---|---:|---|---|---|
+| 1 | Nguyễn Kiến Quốc | 2353028 | [quoc.nguyenkien@hcmut.edu.vn](mailto:quoc.nguyenkien@hcmut.edu.vn) | 1. Huấn luyện, tinh chỉnh PCA + Logistic Regression.<br>2. Xây dựng và đánh giá MLP bằng PyTorch.<br>3. Tích hợp `FullPipeline.ipynb`, kiểm thử Colab Run All và tổng hợp so sánh ML–DL.<br>4. Viết phần kết quả, thảo luận và kết luận của báo cáo. | 100% |
+| 2 | Trần Thành Trọng | 2353238 | [trong.tran588413799@hcmut.edu.vn](mailto:trong.tran588413799@hcmut.edu.vn) | 1. Xây dựng pipeline tiền xử lý cấu hình được trong `modules/pipeline.py`.<br>2. Hoàn thiện `Pipeline.ipynb`, thử nghiệm các cấu hình imputer, encoder và scaler.<br>3. Huấn luyện, tinh chỉnh và đánh giá Random Forest.<br>4. Quản lý nhánh/PR GitHub và cập nhật cấu trúc, hướng dẫn README. | 100%|
+| 3 | Nguyễn Hữu Duy | 2352184 | [duy.nguyen92@hcmut.edu.vn](mailto:duy.nguyen92@hcmut.edu.vn) | 1. Xây dựng bước làm sạch và tạo nhãn trong `modules/preprocessing.py`.<br>2. Hoàn thiện `Preprocessing.ipynb`, kiểm tra kết quả làm sạch.<br>3. Huấn luyện, tinh chỉnh và đánh giá Logistic Regression cơ bản.<br>4. Viết phần dữ liệu, tiền xử lý và Logistic Regression trong báo cáo. | 100% |
+| 4 | Lê Trần Minh Đức | 2352265 | [duc.letranminh@hcmut.edu.vn](mailto:duc.letranminh@hcmut.edu.vn) | 1. Phát triển phần EDA và `EDA.ipynb` (tách thành `modules/eda.py` nếu cần).<br>2. Kiểm tra nguồn dữ liệu, chất lượng dữ liệu và tạo biểu đồ EDA.<br>3. Huấn luyện, tinh chỉnh và đánh giá HistGradientBoosting.<br>4. Chuẩn bị hình, bảng và nhận xét EDA/mô hình để đưa vào báo cáo. | 100% |
+
+
+## Mục tiêu và câu hỏi nghiên cứu
+
+Dự án xây dựng pipeline học máy cho dữ liệu dạng bảng HMDA năm 2023 tại bang Wisconsin, nhằm phân loại hồ sơ vay mua nhà bị từ chối (`denied = 1`) với action_taken=3. Đây là bài tập học thuật, không dùng để đưa ra quyết định cho vay thực tế.
+
+Các mục tiêu chính:
+
+1. Khám phá chất lượng, phân phối, giá trị thiếu và đặc điểm của dữ liệu bằng EDA.
+2. Xây dựng pipeline tiền xử lý có thể cấu hình, xử lý missing values và biến phân loại, đồng thời hạn chế rò rỉ dữ liệu.
+3. Trích xuất đặc trưng và so sánh các mô hình học máy truyền thống, gồm Logistic Regression, PCA + Logistic Regression, Random Forest và HistGradientBoosting.
+4. Đánh giá mô hình phù hợp với bài toán phân lớp lệch, đặc biệt qua PR-AUC, cùng precision, recall và F1-score.
+5. Mở rộng bằng MLP dùng PyTorch và so sánh với các mô hình truyền thống trên cùng phép chia train/test.
+
+Các câu hỏi nghiên cứu:
+
+1. Cấu hình/mô hình học máy truyền thống nào đạt PR-AUC tốt nhất trong quá trình validation?
+2. Các lựa chọn tiền xử lý và biểu diễn đặc trưng tác động thế nào đến hiệu quả mô hình?
+3. MLP có cải thiện kết quả so với các mô hình truyền thống trên bài toán này không?
+
 ## Cấu trúc thư mục
 
 ```
@@ -31,8 +67,7 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
   vay mua nhà, kết quả hồ sơ 1/2/3:
   <https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?states=WI&years=2023&actions_taken=1,2,3&loan_purposes=1>
 - **File:** `actions_taken_1-2-3_loan_purposes_1_state_WI.csv` — 68.491 dòng × 99 cột.
-  Khi chạy notebook, `modules/data.py` tự tải file này về `data/` nếu chưa có
-  (thư mục `data/` không được đưa lên git).
+  Khi chạy notebook, `modules/data.py` tự tải file này về `data/` nếu chưa có.
 - **Nhãn:** `denied = 1` nếu `action_taken = 3` (bị từ chối); `denied = 0` nếu
   `action_taken` là 1 (giải ngân) hoặc 2 (được duyệt nhưng không nhận).
   Cột `action_taken` bị bỏ sau khi tạo nhãn để tránh rò rỉ nhãn.
@@ -107,3 +142,9 @@ pre = build_preprocessor({"imputer_num": "median", "scaler": "minmax", "minmax_r
 Xt_train = pre.fit_transform(X_train)   # chỉ fit trên train
 Xt_test = pre.transform(X_test)
 ```
+
+## Báo cáo và liên kết
+
+- **Notebook Colab:** [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Q4105/ML_Assignment_N5/blob/main/notebooks/FullPipeline.ipynb)
+- **GitHub:** [Q4105/ML_Assignment_N5](https://github.com/Q4105/ML_Assignment_N5)
+
