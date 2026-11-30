@@ -10,11 +10,15 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
 ├── notebooks/
 │   ├── EDA.ipynb              # Bước 1: Phân tích dữ liệu khám phá (EDA)
 │   ├── Preprocessing.ipynb    # Bước 2: Tiền xử lý cơ bản
-│   └── Pipeline.ipynb         # Bước 3: Pipeline tiền xử lý nâng cao (missing, encoder, scaler)
+│   ├── Pipeline.ipynb         # Bước 3: Pipeline tiền xử lý nâng cao (missing, encoder, scaler)
+│   ├── Modeling.ipynb         # Bước 4: PCA, Logistic, Random Forest và Gradient Boosting
+│   └── DeepLearning.ipynb     # Mở rộng: PyTorch MLP và so sánh với ML truyền thống
 ├── modules/
 │   ├── data.py                # Tải dữ liệu HMDA về data/ (tự động khi chạy notebook)
 │   ├── preprocessing.py       # Tiền xử lý cơ bản: định dạng, loại cột thừa, tạo nhãn
-│   └── pipeline.py            # build_preprocessor(cfg): imputer / encoder / scaler cấu hình được
+│   ├── pipeline.py            # build_preprocessor(cfg): imputer / encoder / scaler cấu hình được
+│   ├── modeling.py            # GridSearchCV, PCA, Random Forest, Gradient Boosting và lưu artifacts
+│   └── deep_learning.py       # TabularMLP (PyTorch), Early Stopping và so sánh DL vs ML
 ├── data/                      # Dữ liệu gốc + dữ liệu đã làm sạch (bị .gitignore)
 ├── features/                  # Đặc trưng đã trích xuất
 ├── reports/                   # Biểu đồ / báo cáo
@@ -61,9 +65,11 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
     `robust`). Đặt trong sklearn `Pipeline` nên chỉ fit trên train.
   - Kiểm tra nhanh bằng Logistic Regression (3-fold CV trên train): PR-AUC ≈ 0,45 so với
     mức ngẫu nhiên ≈ 0,09.
-- [ ] **Bước 3b — PCA, xử lý mất cân bằng lớp, GridSearchCV** (Sprint 2).
-- [ ] **Bước 4 — Huấn luyện & đánh giá mô hình**: chỉ số chính tính trên lớp
-      `denied = 1` (precision, recall, F1, PR-AUC).
+- [x] **Bước 3b — PCA và GridSearchCV**: PCA + Logistic Regression trong `Modeling.ipynb`.
+- [x] **Bước 4 — Huấn luyện & đánh giá mô hình**: Logistic, PCA + Logistic, Random Forest
+      và HistGradientBoosting; metrics test cho lớp `denied = 1` (precision, recall, F1, PR-AUC).
+- [x] **Phần mở rộng — Deep Learning (`notebooks/DeepLearning.ipynb`)**: PyTorch MLP
+      (`BatchNorm1d`, `Dropout`, `BCEWithLogitsLoss(pos_weight)`), so sánh trực tiếp với pipeline ML truyền thống.
 
 ## Cách chạy
 
