@@ -12,7 +12,8 @@ dựa trên bộ dữ liệu HMDA (Home Mortgage Disclosure Act) 2023, bang Wisc
 │   ├── Preprocessing.ipynb    # Bước 2: Tiền xử lý cơ bản
 │   ├── Pipeline.ipynb         # Bước 3: Pipeline tiền xử lý nâng cao (missing, encoder, scaler)
 │   ├── Modeling.ipynb         # Bước 4: PCA, Logistic, Random Forest và Gradient Boosting
-│   └── DeepLearning.ipynb     # Mở rộng: PyTorch MLP và so sánh với ML truyền thống
+│   ├── DeepLearning.ipynb     # Mở rộng: PyTorch MLP và so sánh với ML truyền thống
+│   └── FullPipeline.ipynb     # Chạy toàn bộ quy trình từ EDA đến Deep Learning bằng Run all
 ├── modules/
 │   ├── data.py                # Tải dữ liệu HMDA về data/ (tự động khi chạy notebook)
 │   ├── preprocessing.py       # Tiền xử lý cơ bản: định dạng, loại cột thừa, tạo nhãn
@@ -77,9 +78,10 @@ Các notebook nằm trong `notebooks/`. Ô code đầu tiên của mỗi noteboo
 trên Colab thì tự clone repo, trên máy thì chuyển thư mục làm việc về gốc repo. Dữ liệu được
 tải tự động về `data/` nếu chưa có.
 
-**Trên Google Colab:** mở notebook (File → Upload notebook, hoặc mở từ GitHub) rồi chọn
-Runtime → Run all. Khi repo còn private, cần lưu GitHub token trong mục Secrets của Colab
-với tên `GH_TOKEN`.
+**Trên Google Colab:** để chạy toàn bộ quy trình trong một lần, mở
+`notebooks/FullPipeline.ipynb` từ GitHub rồi chọn Runtime → Run all. Notebook tự clone
+branch `main`, cài dependencies và tải dữ liệu HMDA nếu chưa có. Có thể bật GPU trong
+Runtime → Change runtime type để tăng tốc phần Deep Learning.
 
 **Tại máy:**
 
